@@ -1,0 +1,18 @@
+[Unit]
+Description=Raspberry Pi Research Intake API
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/raspi3-research-agent
+EnvironmentFile=/etc/raspi-research.env
+ExecStart=/opt/raspi3-research-agent/.venv/bin/python -m raspi_research.server
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "raspi-research-agent"
+version = "0.1.0"
+description = "Low-resource research intake API for Raspberry Pi 3"
+requires-python = ">=3.9"
+[project.scripts]
+raspi-research = "raspi_research.server:main"
+[tool.setuptools.packages.find]
+where = ["src"]
