@@ -28,6 +28,8 @@ class TestCloud(unittest.TestCase):
             request.full_url, "https://api.groq.com/openai/v1/chat/completions")
         self.assertEqual(json.loads(request.data)["model"], "openai/gpt-oss-20b")
         self.assertEqual(urlopen.call_args.kwargs["timeout"], 30)
+        self.assertEqual(request.get_header("User-agent"),
+                         "raspi-research-agent/0.2")
 
     def test_empty_prompt_rejected(self):
         with self.assertRaises(ValueError):

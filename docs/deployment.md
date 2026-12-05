@@ -53,3 +53,7 @@ sudo journalctl -u raspi-research -n 60 --no-pager
 ```
 
 Human ẩn secret trong log trước khi gửi ChatGPT. Kiểm tra CI không thay thế được kiểm tra RAM, nguồn và mạng trên Pi thật.
+
+## Groq HTTP 403 troubleshooting
+
+The Fedora probe reproduced Cloudflare 1010 with the default Python-urllib User-Agent. An honest application identifier returned Groq HTTP 401 for the same unauthenticated models request. The client now identifies itself as raspi-research-agent/0.2; verify an authenticated request on the Pi. If denied again, inspect provider permissions and contact support; do not bypass access restrictions.

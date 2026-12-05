@@ -28,7 +28,9 @@ def ask(question, api_key=None, model=None):
     request = Request(CLOUD_ENDPOINT,
                       data=json.dumps(payload).encode("utf-8"),
                       headers={"Authorization": "Bearer " + key,
-                               "Content-Type": "application/json"},
+                               "Content-Type": "application/json",
+                               # Identify our application rather than generic urllib.
+                               "User-Agent": "raspi-research-agent/0.2"},
                       method="POST")
     try:
         with urlopen(request, timeout=30) as response:
