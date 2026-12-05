@@ -14,7 +14,8 @@ df -h
 ## 2. Cài project
 
 ```bash
-git clone https://github.com/dungTudonghoa/raspi3-research-agent.git
+# Repository private: authenticate GitHub first (SSH key or Git credential manager).
+git clone git@github.com:dungTudonghoa/raspi3-research-agent.git
 cd raspi3-research-agent
 # Trong khi PR #1 chưa merge:
 git fetch origin && git switch feat/cloud-qa-gateway
