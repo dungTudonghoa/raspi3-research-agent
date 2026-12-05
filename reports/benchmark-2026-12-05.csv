@@ -1,0 +1,10 @@
+group,request,latency_seconds,answer_chars,success
+short,1,0.6698,1,true
+short,2,0.6806,54,true
+short,3,0.8095,141,true
+medium,4,0.5467,379,true
+medium,5,1.0159,1022,true
+medium,6,1.2313,205,true
+long,7,0.9524,711,true
+long,8,1.0099,679,true
+long,9,1.1009,1322,true
