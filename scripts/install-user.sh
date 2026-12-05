@@ -86,8 +86,11 @@ systemctl --user restart raspi-research-demo.service
 
 echo "[4/5] Enable service persistence across SSH logout"
 if ! loginctl show-user "$USER" -p Linger 2>/dev/null | grep -qx 'Linger=yes'; then
-  echo "Enabling linger requires system authorization; sudo may ask for your Pi password."
-  sudo loginctl enable-linger "$USER"
+  # systemd-logind can authorize owners to enable their own linger without sudo.
+  if ! loginctl enable-linger "$USER"; then
+    echo "Self-service linger denied; sudo may ask for your Pi password."
+    sudo loginctl enable-linger "$USER"
+  fi
 fi
 loginctl show-user "$USER" -p Linger
 echo "[5/5] Run smoke and live-cloud checks"

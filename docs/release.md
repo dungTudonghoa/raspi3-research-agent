@@ -23,7 +23,7 @@ bash scripts/deploy-from-fedora.sh \
   dungna@192.168.1.132
 ```
 
-Check SSH host identity, then enter the Pi account password in the interactive terminal. If linger is disabled, sudo might ask for that account's password once. Existing `~/.config/raspi-research-demo/demo.env` is retained and restricted to mode 0600. Never copy this file into the package.
+Check SSH host identity, then enter the Pi account password in the interactive terminal. If linger is disabled, the installer first tries enabling it for the current user without sudo and falls back to sudo only if required. Existing `~/.config/raspi-research-demo/demo.env` is retained and restricted to mode 0600. Never copy this file into the package.
 
 The installer runs offline tests, copies source to `~/.local/share/raspi3-research-agent/releases/<commit>`, adjusts `current` and `previous` symlinks, installs a **user-level systemd** service and verifies the local API and one real Groq request. It requires no globally installed Python packages. The app binds only to `127.0.0.1:8765`.
 
