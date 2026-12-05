@@ -1,0 +1,27 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile and test
+        run: |
+          PYTHONPATH=src python -m compileall -q src tests
+          PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Shell syntax and source package
+        run: |
+          for f in scripts/*.sh; do bash -n "$f"; done
+          bash scripts/package.sh "$RUNNER_TEMP/raspi3-release"
+          (cd "$RUNNER_TEMP/raspi3-release" && sha256sum -c *.sha256)
+          ! tar tzf "$RUNNER_TEMP/raspi3-release/"*.tar.gz | grep -E '(^|/)(\.env$|demo\.env$|id_ed25519$)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raspi3-qa-release
+          path: ${{ runner.temp }}/raspi3-release/*
+          if-no-files-found: error
