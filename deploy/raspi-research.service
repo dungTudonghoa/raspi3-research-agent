@@ -1,9 +1,11 @@
 [Unit]
-Description=Raspberry Pi Research Intake API
+Description=Raspberry Pi 3 Cloud AI Q&A Gateway
 After=network-online.target
 Wants=network-online.target
+
 [Service]
 Type=simple
+# Human must adjust user and paths to actual Pi installation.
 User=pi
 WorkingDirectory=/opt/raspi3-research-agent
 EnvironmentFile=/etc/raspi-research.env
@@ -14,5 +16,6 @@ NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
+
 [Install]
 WantedBy=multi-user.target

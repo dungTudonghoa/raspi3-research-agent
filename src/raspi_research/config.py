@@ -1,11 +1,9 @@
+"""Only settings needed by a small authenticated cloud Q&A gateway."""
 import os
-from pathlib import Path
 
-def root():
-    return Path(os.getenv("RESEARCH_DATA_DIR", "./data")).resolve()
 
 def token():
-    value = os.getenv("RESEARCH_API_TOKEN", "")
-    if len(value) < 24:
-        raise RuntimeError("Set RESEARCH_API_TOKEN to a random 24+ character string")
+    value = os.environ.get("RESEARCH_API_TOKEN", "")
+    if len(value) < 24 or value.startswith("REPLACE_WITH_"):
+        raise RuntimeError("Configure RESEARCH_API_TOKEN (random, 24+ characters)")
     return value

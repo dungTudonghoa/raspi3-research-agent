@@ -1,37 +1,30 @@
-# Architecture — Raspberry Pi as a thin Cloud AI Q&A gateway
+# Architecture — Cloud Q&A gateway only
 
 ```mermaid
-flowchart TD
- U[Human asks basic question] --> C[Authorized local client]
- C --> P[Raspberry Pi 3: HTTP API + bearer token]
- P --> A[External AI cloud API]
- A --> P
- P --> C
- W[Separate workstation / research preparation] --> T[YouTube captions and PDF collection]
- T --> R[Human review]
- R --> N[Manual import into Gemini NotebookLM]
- N -. No direct NotebookLM API integration in MVP .- P
+flowchart LR
+  U[Human] --> C[Authorized client]
+  C -->|Question and Bearer token| P[Raspberry Pi 3: Python HTTP API]
+  P -->|HTTPS and Groq API key| A[Groq cloud model]
+  A -->|Answer| P
+  P -->|JSON| C
 ```
 
-## WHY
+## Why
 
-Pi 3 Model B V1.2 has 1 GB RAM and modest CPU. It will **not** run model weights, tokenization engines, embedding models, speech recognition or NotebookLM processing. Its responsibility is minimal: accept a bounded question, authenticate caller, use configured provider API key for *cloud inference*, return plain text. Source-gathering is a separate workstation responsibility.
+Raspberry Pi 3B có RAM 1 GB và không chạy model AI trong dự án này. Pi chỉ nhận câu hỏi văn bản đã xác thực, chuyển đến mô hình Groq đang chạy bên ngoài Pi rồi trả câu trả lời. Dùng `HTTPServer` tuần tự để giảm nhu cầu RAM cho demo một người.
 
 ## Components
 
-- `src/raspi_research/server.py` — local REST gateway; validates token and request length.
-- `src/raspi_research/cloud.py` — fixed HTTPS OpenAI chat-completions endpoint with 30-second timeout.
-- `tests/` — offline mocked tests; no billed network calls.
-- `deploy/` — Raspberry Pi service unit, installed by Human only.
-- PDF / YouTube preparatory modules are not part of Pi runtime; no exposed intake endpoints.
+- `src/raspi_research/server.py`: API `GET /health`, `POST /v1/chat` có Bearer auth.
+- `src/raspi_research/cloud.py`: HTTPS Groq, `openai/gpt-oss-20b`, timeout 30 giây.
+- `src/raspi_research/config.py`: đọc token server.
+- `tests/`: offline tests, mock cloud, không dùng key thật.
+- `deploy/`: systemd mẫu, Human chỉnh đường dẫn trên thiết bị trước khi dùng.
 
-## Trust boundaries
+## Security
 
-Two **different** secrets: local caller bearer token and outbound provider API key, both configured in environment (not in Git). Calls to the cloud inherently share questions with the model provider. No direct consumer NotebookLM integration is assumed. No remote client access without tunnel or TLS proxy.
+`RESEARCH_API_TOKEN` là mã client → Pi; `AI_PROVIDER_API_KEY` là mã Pi → Groq. Hai mã không được dùng thay thế nhau. Mặc định Pi chỉ lắng nghe `127.0.0.1:8765`; không phơi bày dịch vụ HTTP không mã hóa ra Internet.
 
-## Non-goals in current MVP
+## Out of scope
 
-Full RAG, NotebookLM automatic query, offline AI, model runtime on Pi, web UI, direct PDF upload API, YouTube transcript download by Pi, voice interface, generic tools and agent loop.
-
-## Knowledge retrieval boundary
-NotebookLM can hold user-curated sources, but ChatGPT Web does not have a verified direct NotebookLM connector here. A Google Drive source archive and provenance manifest are therefore the interoperable bridge. Do not suggest the Pi can query NotebookLM in MVP.
+Không NotebookLM, không PDF/YouTube/transcript, không chạy mô hình local, không RAG, không voice, không gRPC, không web UI và không lưu lịch sử hội thoại.

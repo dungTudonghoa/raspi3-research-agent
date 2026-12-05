@@ -1,10 +1,10 @@
-# Implemented REST API v0.1
+# REST API v0.2
 
-Base: `http://127.0.0.1:8765` (localhost only).
+Local base: `http://127.0.0.1:8765` (mặc định).
 
-- `GET /health` -> HTTP 200 `{"status":"ok","inference":"cloud"}`
-- `POST /v1/chat`; header `Authorization: Bearer <RESEARCH_API_TOKEN>`; JSON body `{"question":"..."}`; response HTTP 200 `{"answer":"...","model":"..."}`.
+- `GET /health` trả HTTP 200 `{"status":"ok","inference":"cloud"}`.
+- `POST /v1/chat` với header `Authorization: Bearer <RESEARCH_API_TOKEN>`, JSON `{"question":"Xin chào"}`.
+- Thành công HTTP 200: `{"answer":"...","model":"openai/gpt-oss-20b"}` (model thật có thể trả nội dung khác).
+- Lỗi: 400 (dữ liệu không hợp lệ), 401 (không xác thực), 413 (body quá 8192 bytes), 502 (cloud lỗi), 404 (không tìm thấy endpoint).
 
-Status 400 invalid question/payload; 401 invalid token; 413 request body too large; 502 cloud error; 404 unknown route. Question limit: 4000 characters; payload limit: 8192 bytes. The model is configured through `AI_MODEL`; the outbound key through `AI_PROVIDER_API_KEY`. The provider URL is fixed by the code and is not caller-configurable.
-
-The `proto/research.proto` file is a **future concept only**, not implemented. Do not assume gRPC server exists. Source intake modules are not exposed as HTTP endpoints.
+Question 1–4000 ký tự; chỉ nhận dạng JSON object. `RESEARCH_BIND` chọn IP lắng nghe; `RESEARCH_PORT` chọn cổng TCP. Pi giữ `AI_PROVIDER_API_KEY` bí mật, chỉ client token mới được gửi tới Pi. Endpoint Groq cố định, không do client chọn. Không có endpoint tài liệu hoặc gRPC.

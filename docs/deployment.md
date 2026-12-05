@@ -1,15 +1,54 @@
-# Deploy on Raspberry Pi 3 Model B V1.2
+# Cài đặt Pi 3 Model B V1.2 — Human thực hiện
 
-All hardware actions below must be done by Human; CI on x86 Linux is not proof of Pi compatibility.
+**Chưa có bằng chứng kiểm thử trên Pi thực.** Chuẩn bị microSD, nguồn micro-USB 5V/2.5A và mạng theo `docs/hardware.md`.
 
-1. Install a supported Raspberry Pi OS Lite. Run `uname -m; python3 --version; free -h; df -h` and keep the outputs.
-2. Clone the repository on Pi and run `python3 -m venv .venv && . .venv/bin/activate && pip install -e .`.
-3. Generate a unique local token: `python3 -c 'import secrets; print(secrets.token_urlsafe(32))'`.
-4. Create `/etc/raspi-research.env` with `RESEARCH_API_TOKEN`, `AI_PROVIDER_API_KEY`, `AI_MODEL`, `RESEARCH_BIND=127.0.0.1`, `RESEARCH_PORT=8765`; restrict access: `sudo chmod 600 /etc/raspi-research.env`.
-5. First run a local shell test with environment loaded; verify `curl http://127.0.0.1:8765/health`.
-6. Use `curl -X POST http://127.0.0.1:8765/v1/chat -H "Authorization: Bearer $RESEARCH_API_TOKEN" -H 'Content-Type: application/json' -d '{"question":"Xin chào"}'` from an environment that has the local token.
-7. If working, adjust `deploy/raspi-research.service` paths and user to the actual Pi account, then install as systemd service. The provided unit contains example paths; do not copy blindly.
-8. Obtain sanitized diagnostics: `sudo systemctl status raspi-research; journalctl -u raspi-research -n 60 --no-pager; free -h`.
-9. Never open port 8765 directly to the public internet. For remote access use a verified encrypted tunnel or TLS proxy and authentication.
+## 1. Xác minh Pi
 
-Cloud API usage costs money and needs internet. Provider key remains on Pi; do not paste it into issue trackers or chat logs. No Whisper, llama.cpp, Ollama, or NotebookLM SDK is needed on Pi.
+```bash
+uname -m
+python3 --version
+free -h
+df -h
+```
+
+## 2. Cài project
+
+```bash
+git clone https://github.com/dungTudonghoa/raspi3-research-agent.git
+cd raspi3-research-agent
+# Trong khi PR #1 chưa merge:
+git fetch origin && git switch feat/cloud-qa-gateway
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+## 3. Cấu hình ở máy Pi
+
+Tạo token ngẫu nhiên: `python3 -c 'import secrets; print(secrets.token_urlsafe(32))'`. Tạo Groq API key riêng tại https://console.groq.com/keys. Thiết lập `RESEARCH_API_TOKEN`, `AI_PROVIDER_API_KEY`, `AI_MODEL=openai/gpt-oss-20b`, `RESEARCH_BIND=127.0.0.1`, `RESEARCH_PORT=8765` trong môi trường ứng dụng. Đừng đưa key vào log, Git hay issue.
+
+## 4. Chạy thử
+
+```bash
+python -m raspi_research.server
+# Trong một terminal thứ hai trên Pi:
+curl http://127.0.0.1:8765/health
+curl -X POST http://127.0.0.1:8765/v1/chat \
+  -H "Authorization: Bearer <LOCAL_PI_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"GPIO là gì?"}'
+```
+
+Thay `<LOCAL_PI_TOKEN>` bằng token của Pi (không phải key Groq). Có thể dùng SSH port-forward nếu cần gọi từ PC; không mở HTTP ra Internet.
+
+## 5. systemd — chỉ sau smoke test
+
+Mẫu `deploy/raspi-research.service` chứa đường dẫn ví dụ: Human phải chỉnh `User`, `WorkingDirectory`, `ExecStart`. Dùng `/etc/raspi-research.env` với quyền đọc hạn chế (chẳng hạn chmod 600) để systemd tải secrets.
+
+```bash
+sudo systemctl status raspi-research
+sudo journalctl -u raspi-research -n 60 --no-pager
+```
+
+Human ẩn secret trong log trước khi gửi ChatGPT. Kiểm tra CI không thay thế được kiểm tra RAM, nguồn và mạng trên Pi thật.

@@ -1,12 +1,18 @@
-# Data formats
+# Data format — text Q&A JSON only
 
-## Runtime Q&A JSON
+Request:
+```json
+{"question":"GPIO trên Pi là gì?"}
+```
 
-Request: `{"question":"Explain MQTT briefly"}`.
-Response: `{"answer":"...","model":"gpt-4.1-mini"}`.
-Failures: `{"error":"Cloud inference unavailable"}`.
-The Pi stores no conversation history in MVP.
+Example success:
+```json
+{"answer":"GPIO là các chân vào/ra đa dụng...", "model":"openai/gpt-oss-20b"}
+```
 
-## External future research data
+Example error:
+```json
+{"error":"Cloud inference unavailable"}
+```
 
-Transcript Markdown preserves video URL and VTT timecoded cues. PDFs retain original bytes and separate integrity hashes. Human-approved NotebookLM handoff uses explicit source metadata and a review gate. These external formats are **not** served by the Pi Q&A API.
+Không có cơ sở dữ liệu, transcript, PDF, sự kiện trung gian hoặc NotebookLM trong bản demo này.

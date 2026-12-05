@@ -1,15 +1,12 @@
-# ADR 0001 — Pi is an external-inference gateway
+# ADR 0001 — Raspberry Pi cloud Q&A only
 
-Status: Accepted as user-scoped MVP, 2026-12-04.
+Status: Accepted after PR comments, 2026-12-05.
 
 ## Decision
-
-Raspberry Pi 3 Model B V1.2 hosts only a lightweight authenticated text Q&A HTTP endpoint. Inference is outsourced to the configured cloud AI provider. It does **not** run local model weights, process documents or query NotebookLM.
+Pi 3B chỉ cung cấp một API hỏi–đáp Python có xác thực; model suy luận trên cloud. Không có PDF, YouTube, NotebookLM, RAG, voice hay local LLM.
 
 ## Why
-
-Limited 1 GB RAM and CPU; user's explicit instruction favors simplicity, stable resource use, and an API key. Separate research preparation stays on workstation; Human handles NotebookLM import.
+Pi 3B có 1 GB RAM; người dùng chỉ cần demo hỏi–đáp. Tách model lên cloud giảm chi phí phần cứng và độ phức tạp cài đặt.
 
 ## Consequences
-
-Internet, cloud provider credentials, price and availability are operational dependencies. Questions leave the Pi for the selected provider. Offline Q&A is unavailable. Model switching remains a configuration change, not a user-provided arbitrary URL.
+Cần Internet, API key và quota còn hiệu lực. Human kiểm tra tốc độ/RAM thực trên Pi; CI không chứng minh được hiệu năng thiết bị.
