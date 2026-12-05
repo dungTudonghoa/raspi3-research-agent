@@ -63,3 +63,15 @@ bash scripts/deploy-from-fedora.sh ~/Downloads/raspi3-release/raspi3-qa-<commit>
 ```
 
 Thay `<commit>` bằng 8 ký tự commit được in ra. Script chạy offline tests trên Pi, cài user systemd service, kích hoạt linger, kiểm tra cloud API và lưu `previous` để rollback; không đóng gói Groq key. Xem [hướng dẫn phát hành và rollback](docs/release.md). Không tự reboot Pi trước khi Human đồng ý.
+
+## Báo cáo nghiệm thu và benchmark
+
+Báo cáo cho trưởng nhóm ngày 06/12/2026: [reports/BAO_CAO_DEMO_2026-12-06.md](reports/BAO_CAO_DEMO_2026-12-06.md).
+
+File dữ liệu thô từ **9 lần thử thực tế trên Raspberry Pi 3**: [reports/benchmark-2026-12-05.json](reports/benchmark-2026-12-05.json). Chạy lại trên Pi (có thể tiêu thụ quota Groq):
+
+```bash
+python3 scripts/benchmark_pi.py --repeats 3 --output /tmp/pi3-benchmark.json
+```
+
+Bản PDF dành cho buổi trình bày được đóng kèm gói bàn giao ZIP trên Fedora; không lưu API key vào Git hoặc ZIP. Số liệu đo là mẫu nhỏ, không đại diện SLA hoặc benchmark tải đồng thời.
