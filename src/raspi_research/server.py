@@ -46,8 +46,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, ask(payload["question"]))
         except (ValueError, KeyError) as exc:
             return self.respond(400, {"error": str(exc)})
-        except RuntimeError as exc:
-            logging.warning("Cloud inference error: %s", exc)
+        except RuntimeError:
+            # Provider exceptions may carry sensitive details; never log their body.
+            logging.warning("Cloud inference failed")
             return self.respond(502, {"error": "Cloud inference unavailable"})
 
 
