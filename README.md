@@ -52,3 +52,14 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 Đọc [AGENT.md](AGENT.md), [kiến trúc](docs/architect.md), [triển khai](docs/deployment.md). [Video bạn gửi](docs/references.md) được lưu làm tư liệu; **không cần chuyển thành transcript** chỉ để triển khai demo đơn giản. Mặc định chỉ lắng nghe localhost; không mở HTTP trực tiếp ra Internet.
+
+## Bản phát hành chạy trên Raspberry Pi
+
+Sau khi clone repository, đóng gói và triển khai từ Fedora bằng:
+
+```bash
+bash scripts/package.sh ~/Downloads/raspi3-release
+bash scripts/deploy-from-fedora.sh ~/Downloads/raspi3-release/raspi3-qa-<commit>.tar.gz dungna@192.168.1.132
+```
+
+Thay `<commit>` bằng 8 ký tự commit được in ra. Script chạy offline tests trên Pi, cài user systemd service, kích hoạt linger, kiểm tra cloud API và lưu `previous` để rollback; không đóng gói Groq key. Xem [hướng dẫn phát hành và rollback](docs/release.md). Không tự reboot Pi trước khi Human đồng ý.
